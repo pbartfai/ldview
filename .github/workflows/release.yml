@@ -482,6 +482,7 @@ jobs:
           abuild -F checksum
           abuild-keygen -a -n -i
           abuild -F
+          find / -name 'ldview*.apk'
       - name: CCache Statistics
         run: ccache -sv
       - name: Upload packages
