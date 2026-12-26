@@ -492,7 +492,7 @@ jobs:
         run:  gh release upload "${{ needs.prepare.outputs.tag }}" `find /github/home -name 'ldview*.apk'`
   build-mac:
     if: always()
-    runs-on: macos-26
+    runs-on: macos-26-intel
     needs: [prepare]
     steps:
       - name: Checkout
