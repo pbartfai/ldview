@@ -214,7 +214,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path:  /home/runner/.cache/ccache
-          key: ubuntu
+          key: ubuntu-${{ github.sha }}
+          restore-keys: ubuntu-
       - name: Build LDView
         run: |
           cd QT
@@ -248,7 +249,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /github/home/.cache/ccache
-          key: fedora
+          key: fedora-${{ github.sha }}
+          restore-keys: fedora-
       - name: Build LDView
         run:  |
           export PATH="/usr/lib64/ccache:$PATH"
@@ -309,7 +311,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /github/home/.cache/ccache
-          key: opensuse-leap
+          key: opensuse-leap-${{ github.sha }}
+          restore-keys: opensuse-leap-
       - name: Build LDView
         run:  |
           export PATH="/usr/lib64/ccache:$PATH"
@@ -347,7 +350,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /github/home/.ccache
-          key: appimage
+          key: appimage-${{ github.sha }}
+          restore-keys: appimage-
       - name: Checkout
         uses: actions/checkout@v7
       - name: Build LDView
@@ -389,7 +393,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /github/home/.cache/ccache
-          key: debian
+          key: debian-${{ github.sha }}
+          restore-keys: debian-
       - name: Build LDView
         run: |
           cd QT
@@ -423,7 +428,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /.cache/ccache
-          key: arch
+          key: arch-${{ github.sha }}
+          restore-keys: arch-
       - name: Build LDView
         run: |
           test -d /.cache || mkdir /.cache
@@ -464,7 +470,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.ccache
-          key: alpine
+          key: alpine-${{ github.sha }}
+          restore-keys: alpine-
       - name: Build LDView
         run: |
           cd ..
@@ -497,20 +504,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Cache Swift Package Manager
-        if: endsWith(github.ref, '/master')
-        uses: actions/cache@v6
+      - name: Get Xcode version
+        id: xcode
+        run: echo "build=$(xcodebuild -version | awk '/Build version/{print $3}')" >> "$GITHUB_OUTPUT"
+      - name: Restore Xcode compilation cache
+        uses: actions/cache/restore@v6
         with:
-          path: |
-            ~/Library/Developer/Xcode/DerivedData/**/SourcePackages
-            ~/Library/Caches/org.swift.swiftpm
-          key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved') }}
-          restore-keys: |
-            ${{ runner.os }}-spm-
+          path: ~/xcode-cas
+          key: mac-cas-${{ steps.xcode.outputs.build }}-${{ github.sha }}
+          restore-keys: mac-cas-${{ steps.xcode.outputs.build }}-
+      - name: Set Xcode cache flags
+        run: echo "CAS_FLAGS=COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH=$HOME/xcode-cas COMPILATION_CACHE_LIMIT_SIZE=1G" >> "$GITHUB_ENV"
       - name: Build LDView
         run: |
           cd MacOSX/LDView
-          xcodebuild
+          xcodebuild $CAS_FLAGS
           ./builddmg.sh build/Release/LDView.app
       - name: Upload packages
         if: needs.prepare.outputs.tag != ''
@@ -521,11 +529,17 @@ jobs:
       - name: Build LGEOTables
         run: |
           cd MacOSX/LGEOTables
-          xcodebuild
+          xcodebuild $CAS_FLAGS
       - name: Build BuildPartsCatalog
         run: |
           cd MacOSX/BuildPartsCatalog
-          xcodebuild -scheme BuildPartsCatalog
+          xcodebuild -scheme BuildPartsCatalog $CAS_FLAGS
+      - name: Save Xcode compilation cache
+        if: endsWith(github.ref, '/master')
+        uses: actions/cache/save@v6
+        with:
+          path: ~/xcode-cas
+          key: mac-cas-${{ steps.xcode.outputs.build }}-${{ github.sha }}
   build-freebsd:
     if: needs.prepare.outputs.tag != ''
     runs-on: ubuntu-latest
