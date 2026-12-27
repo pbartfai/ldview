@@ -497,15 +497,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Cache Xcode DerivedData & SPM
+      - name: Cache Swift Package Manager
         if: endsWith(github.ref, '/master')
-        uses: irgaly/xcode-cache@v1
+        uses: actions/cache@v4
         with:
-          key: xcode-cache-${{ runner.os }}-${{ github.sha }}
+          path: |
+            ~/Library/Developer/Xcode/DerivedData/**/SourcePackages
+            ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved') }}
           restore-keys: |
-            xcode-cache-${{ runner.os }}-
-            # Optional: cleans up old branch caches after a successful build to stay under the 10 GB limit
-            delete-used-deriveddata-cache: true
+            ${{ runner.os }}-spm-
       - name: Build LDView
         run: |
           cd MacOSX/LDView
