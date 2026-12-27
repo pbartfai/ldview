@@ -497,6 +497,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+      - name: Cache Xcode DerivedData & SPM
+        if: endsWith(github.ref, '/master')
+        uses: irgaly/xcode-cache@v1
+        with:
+          key: xcode-cache-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            xcode-cache-${{ runner.os }}-
+            # Optional: cleans up old branch caches after a successful build to stay under the 10 GB limit
+            delete-used-deriveddata-cache: true
       - name: Build LDView
         run: |
           cd MacOSX/LDView
