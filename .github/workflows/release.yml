@@ -214,7 +214,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path:  /home/runner/.cache/ccache
-          key: ubuntu
+          key: ubuntu-${{ github.sha }}
+          restore-keys: ubuntu-
       - name: Build LDView
         run: |
           cd QT
@@ -248,7 +249,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /github/home/.cache/ccache
-          key: fedora
+          key: fedora-${{ github.sha }}
+          restore-keys: fedora-
       - name: Build LDView
         run:  |
           export PATH="/usr/lib64/ccache:$PATH"
@@ -309,7 +311,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /github/home/.cache/ccache
-          key: opensuse-leap
+          key: opensuse-leap-${{ github.sha }}
+          restore-keys: opensuse-leap-
       - name: Build LDView
         run:  |
           export PATH="/usr/lib64/ccache:$PATH"
@@ -347,7 +350,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /github/home/.ccache
-          key: appimage
+          key: appimage-${{ github.sha }}
+          restore-keys: appimage-
       - name: Checkout
         uses: actions/checkout@v7
       - name: Build LDView
@@ -389,7 +393,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /github/home/.cache/ccache
-          key: debian
+          key: debian-${{ github.sha }}
+          restore-keys: debian-
       - name: Build LDView
         run: |
           cd QT
@@ -423,7 +428,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: /.cache/ccache
-          key: arch
+          key: arch-${{ github.sha }}
+          restore-keys: arch-
       - name: Build LDView
         run: |
           test -d /.cache || mkdir /.cache
@@ -464,7 +470,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.ccache
-          key: alpine
+          key: alpine-${{ github.sha }}
+          restore-keys: alpine-
       - name: Build LDView
         run: |
           cd ..
