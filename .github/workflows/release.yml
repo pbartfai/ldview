@@ -504,21 +504,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Get Xcode version
-        id: xcode
-        run: echo "build=$(xcodebuild -version | awk '/Build version/{print $3}')" >> "$GITHUB_OUTPUT"
-      - name: Restore Xcode compilation cache
-        uses: actions/cache/restore@v6
-        with:
-          path: ~/xcode-cas
-          key: mac-cas-${{ steps.xcode.outputs.build }}-${{ github.sha }}
-          restore-keys: mac-cas-${{ steps.xcode.outputs.build }}-
-      - name: Set Xcode cache flags
-        run: echo "CAS_FLAGS=COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_CAS_PATH=$HOME/xcode-cas COMPILATION_CACHE_LIMIT_SIZE=1G" >> "$GITHUB_ENV"
       - name: Build LDView
         run: |
           cd MacOSX/LDView
-          xcodebuild $CAS_FLAGS
+          xcodebuild
           ./builddmg.sh build/Release/LDView.app
       - name: Upload packages
         if: needs.prepare.outputs.tag != ''
@@ -529,17 +518,11 @@ jobs:
       - name: Build LGEOTables
         run: |
           cd MacOSX/LGEOTables
-          xcodebuild $CAS_FLAGS
+          xcodebuild
       - name: Build BuildPartsCatalog
         run: |
           cd MacOSX/BuildPartsCatalog
-          xcodebuild -scheme BuildPartsCatalog $CAS_FLAGS
-      - name: Save Xcode compilation cache
-        if: endsWith(github.ref, '/master')
-        uses: actions/cache/save@v6
-        with:
-          path: ~/xcode-cas
-          key: mac-cas-${{ steps.xcode.outputs.build }}-${{ github.sha }}
+          xcodebuild -scheme BuildPartsCatalog
   build-freebsd:
     if: needs.prepare.outputs.tag != ''
     runs-on: ubuntu-latest
